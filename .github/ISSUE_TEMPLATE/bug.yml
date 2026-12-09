@@ -1,0 +1,19 @@
+name: Bug report
+description: slopbouncer did something wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Which check fired (or didn't), on what kind of PR or issue?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: A PR/issue link, or the diff and description you used with `slopbouncer check`.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version

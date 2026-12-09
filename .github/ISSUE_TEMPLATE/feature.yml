@@ -1,0 +1,13 @@
+name: Idea / new check
+description: Suggest a feature or a new check
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Examples
+      description: Links to real PRs or issues this would have caught are super helpful.

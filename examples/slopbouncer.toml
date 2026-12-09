@@ -1,0 +1,13 @@
+# Copy to .github/slopbouncer.toml in your repo. Every setting is optional.
+
+threshold = 60
+label = "needs-human-review"
+comment = true
+
+min_description_length = 30
+boilerplate_min_hits = 3
+
+max_files = 30
+max_changed_lines = 800
+
+duplicate_threshold = 0.6

@@ -1,0 +1,24 @@
+name: slopbouncer
+description: Flag low-effort pull requests and issues before a maintainer has to.
+branding:
+  icon: shield
+  color: orange
+inputs:
+  config:
+    description: Path to the config file
+    default: .github/slopbouncer.toml
+  github-token:
+    description: Token used to read the PR and post labels and comments
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: slopbouncer action --config "${{ inputs.config }}"
