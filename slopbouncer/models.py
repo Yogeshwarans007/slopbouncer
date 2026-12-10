@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from functools import cached_property
 
 
 @dataclass
@@ -9,6 +10,20 @@ class ChangedFile:
     deletions: int = 0
     patch: str | None = None
     previous_path: str | None = None
+
+    @cached_property
+    def _parsed_patch(self) -> tuple[list[str], list[str]]:
+        from .diff import parse_patch
+
+        return parse_patch(self.patch)
+
+    @property
+    def added_lines(self) -> list[str]:
+        return self._parsed_patch[0]
+
+    @property
+    def removed_lines(self) -> list[str]:
+        return self._parsed_patch[1]
 
 
 @dataclass

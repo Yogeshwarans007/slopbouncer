@@ -46,11 +46,19 @@ def is_source_file(path: str) -> bool:
     return language_for(path) is not None and not is_test_file(path)
 
 
-def parse_patch(patch: str) -> tuple[list[str], list[str]]:
+def parse_patch(patch: str | None) -> tuple[list[str], list[str]]:
     """Split a unified diff into (added, removed) lines, without the +/- prefix."""
+    if not patch:
+        return [], []
     added, removed = [], []
+    in_hunk = False
     for line in patch.splitlines():
         if line.startswith("@@"):
+            in_hunk = True
+            continue
+        if line.startswith("\\ No newline at end of file"):
+            continue
+        if not in_hunk and line.startswith(("+++ ", "--- ")):
             continue
         if line.startswith("+"):
             added.append(line[1:])
