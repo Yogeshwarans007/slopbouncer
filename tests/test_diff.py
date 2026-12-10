@@ -6,6 +6,7 @@ from slopbouncer.diff import (
     parse_patch,
     split_diff,
 )
+from slopbouncer.models import ChangedFile
 
 
 def test_parse_patch():
@@ -13,6 +14,28 @@ def test_parse_patch():
     added, removed = parse_patch(patch)
     assert added == ["new line", "another"]
     assert removed == ["old line"]
+
+
+def test_parse_patch_empty_or_none():
+    assert parse_patch(None) == ([], [])
+    assert parse_patch("") == ([], [])
+
+
+def test_changed_file_lines_properties():
+    no_patch = ChangedFile(path="image.png", status="added", patch=None)
+    assert no_patch.added_lines == []
+    assert no_patch.removed_lines == []
+
+    renamed = ChangedFile(path="new.py", status="renamed", previous_path="old.py", patch=None)
+    assert renamed.added_lines == []
+    assert renamed.removed_lines == []
+
+    with_patch = ChangedFile(
+        path="src/app.py",
+        patch="@@ -1,2 +1,2 @@\n context\n-old\n+new\n\\ No newline at end of file",
+    )
+    assert with_patch.added_lines == ["new"]
+    assert with_patch.removed_lines == ["old"]
 
 
 def test_file_kinds():
@@ -49,7 +72,13 @@ index 0000000..e69de29
 def test_split_diff_paths_and_status():
     files = split_diff(SAMPLE)
     assert [f.path for f in files] == ["src/app.py", "notes.txt"]
+    assert files[0].additions == 1
+    assert files[0].deletions == 1
+    assert files[0].added_lines == ['print("hello")']
+    assert files[0].removed_lines == ['print("hi")']
     assert files[1].status == "added"
+    assert files[1].additions == 1
+    assert files[1].deletions == 0
     assert 'print("hello")' in files[0].patch
 
 
