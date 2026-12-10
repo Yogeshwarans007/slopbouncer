@@ -11,6 +11,8 @@ class Config:
     threshold: int = 60
     label: str = "needs-human-review"
     comment: bool = True
+    # maintainers can add this label to a PR or issue to opt it out
+    skip_label: str = "slopbouncer:skip"
 
     min_description_length: int = 30
     boilerplate_min_hits: int = 3
