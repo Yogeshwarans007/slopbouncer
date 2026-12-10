@@ -5,6 +5,16 @@ def test_defaults_when_missing(tmp_path):
     assert load_config(tmp_path / "nope.toml") == Config()
 
 
+def test_skip_label_default():
+    assert Config().skip_label == "slopbouncer:skip"
+
+
+def test_load_skip_label(tmp_path):
+    p = tmp_path / "slopbouncer.toml"
+    p.write_text('skip_label = "triage:skip"\n')
+    assert load_config(p).skip_label == "triage:skip"
+
+
 def test_load(tmp_path):
     p = tmp_path / "slopbouncer.toml"
     p.write_text('threshold = 40\nlabel = "triage"\ncomment = false\n')

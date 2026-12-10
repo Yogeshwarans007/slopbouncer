@@ -80,12 +80,17 @@ Optional. Put it in `.github/slopbouncer.toml`:
 threshold = 60
 label = "needs-human-review"
 comment = true
+skip_label = "slopbouncer:skip"
 
 min_description_length = 30
 max_files = 30
 max_changed_lines = 800
 duplicate_threshold = 0.6
 ```
+
+Add the `skip_label` label (case-insensitive) to a pull request or issue and
+the bot leaves it alone. Only people with triage access can add labels, so the
+author of the text can't opt themselves out.
 
 ## Check your own PR before opening it
 

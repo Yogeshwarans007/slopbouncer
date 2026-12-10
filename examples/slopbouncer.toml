@@ -3,6 +3,7 @@
 threshold = 60
 label = "needs-human-review"
 comment = true
+skip_label = "slopbouncer:skip"
 
 min_description_length = 30
 boilerplate_min_hits = 3
