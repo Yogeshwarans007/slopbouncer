@@ -46,12 +46,42 @@ def boilerplate(item, ctx):
         )
 
 
-LINKED_ISSUE_RE = re.compile(r"Fixes #(\d+)")
+LINKED_ISSUE_RE = re.compile(
+    r"(?<![\w-])"
+    r"(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)"
+    r"(?::\s*|\s+)"
+    r"(?:"
+    r"#(?P<num>\d+)"
+    r"|(?P<repo>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#(?P<repo_num>\d+)"
+    r"|https?://(?:www\.)?github\.com/(?P<url_repo>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/issues/(?P<url_num>\d+)"
+    r")"
+    r"(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def linked_issues(body: str) -> list[str]:
+    """Return GitHub closing issue references in ``body``, in order without duplicates."""
+    if not body:
+        return []
+    refs: list[str] = []
+    seen: set[str] = set()
+    for match in LINKED_ISSUE_RE.finditer(body):
+        if match.group("num"):
+            ref = match.group("num")
+        elif match.group("repo"):
+            ref = f"{match.group('repo')}#{match.group('repo_num')}"
+        else:
+            ref = f"{match.group('url_repo')}#{match.group('url_num')}"
+        if ref not in seen:
+            seen.add(ref)
+            refs.append(ref)
+    return refs
 
 
 @check("missing-linked-issue", weight=5, level="info")
 def missing_linked_issue(pr: PullRequest, ctx):
-    if not LINKED_ISSUE_RE.search(pr.body):
+    if not linked_issues(pr.body):
         return Finding(
             "missing-linked-issue",
             'No linked issue. If this fixes one, add "Fixes #123" to the description.',
