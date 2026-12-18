@@ -28,7 +28,7 @@ def run_checks(item, ctx: Context) -> list[Finding]:
 
 
 def score(findings: list[Finding], config: Config) -> Result:
-    total = 100 - sum(f.weight for f in findings)
+    total = max(0, min(100, 100 - sum(f.weight for f in findings)))
     return Result(score=total, findings=findings, flagged=total < config.threshold)
 
 
