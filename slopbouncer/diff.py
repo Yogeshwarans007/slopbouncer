@@ -38,8 +38,24 @@ def is_doc_file(path: str) -> bool:
 
 
 def is_test_file(path: str) -> bool:
-    name = path.rsplit("/", 1)[-1]
-    return path.startswith("tests/") or name.startswith("test_")
+    *directories, name = path.split("/")
+    if any(part in {"test", "tests", "__tests__", "spec"} for part in directories):
+        return True
+    if name.startswith("test_"):
+        return True
+
+    suffix = extension(path)
+    stem = name.rsplit(".", 1)[0]
+
+    if suffix in {".py", ".go"}:
+        return stem.endswith("_test")
+    if suffix in {".js", ".jsx", ".mjs", ".ts", ".tsx"}:
+        return stem.endswith((".test", ".spec"))
+    if suffix == ".rb":
+        return stem.endswith("_spec")
+    if suffix in {".java", ".cs"}:
+        return stem.endswith(("Test", "Tests"))
+    return False
 
 
 def is_source_file(path: str) -> bool:

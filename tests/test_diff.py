@@ -1,3 +1,5 @@
+import pytest
+
 from slopbouncer.diff import (
     is_doc_file,
     is_source_file,
@@ -48,6 +50,34 @@ def test_file_kinds():
     assert language_for("Makefile.bak") is None
     assert is_source_file("src/api.py")
     assert not is_source_file("tests/test_api.py")
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("tests/test_api.py", True),
+        ("test/unit/api.py", True),
+        ("pkg/tests/helpers.py", True),
+        ("src/utils/test_parse.py", True),
+        ("src/utils/parse_test.py", True),
+        ("server/handler_test.go", True),
+        ("src/components/Button.test.tsx", True),
+        ("src/api.spec.ts", True),
+        ("lib/__tests__/format.js", True),
+        ("spec/models/user_spec.rb", True),
+        ("tests/conftest.py", True),
+        ("src/test/java/com/acme/UserServiceTest.java", True),
+        ("Acme.Tests/ParserTests.cs", True),
+        ("src/api.py", False),
+        ("src/testing_utils.py", False),
+        ("src/latest.py", False),
+        ("src/contest.go", False),
+        ("attestation.ts", False),
+        ("src/Test.md", False),
+    ],
+)
+def test_is_test_file_conventions(path: str, expected: bool) -> None:
+    assert is_test_file(path) is expected
 
 
 SAMPLE = """\
