@@ -41,3 +41,12 @@ def test_score_and_threshold():
     assert r.score == 55
     assert r.flagged
     assert not score(findings[:1], Config(threshold=60)).flagged
+
+
+def test_score_is_clamped_to_0_100():
+    heavy = [Finding("a", "x", weight=80), Finding("b", "y", weight=55)]
+    r = score(heavy, Config(threshold=60))
+    assert r.score == 0
+    assert r.flagged
+    bonus = [Finding("a", "x", weight=-20)]
+    assert score(bonus, Config(threshold=60)).score == 100
